@@ -60,7 +60,7 @@ portfolio/
 2. Open **SQL Editor** → paste contents of `database/schema.sql` → Run.
 3. Go to **Authentication → Users** → Add admin user.
 4. Go to **Storage** → Create two public buckets: `portfolio-images`, `portfolio-resume`.
-5. Copy **Project URL**, **anon key**, **service_role key** from Project Settings → API.
+5. Copy **Project URL** and **publishable key** from Project Settings → API. Never put a `service_role` key in frontend variables.
 
 ### 2. Backend (local)
 
@@ -76,14 +76,16 @@ npm run dev          # http://localhost:5000
 
 ```bash
 cd frontend
-cp .env.example .env
-# VITE_SUPABASE_URL=...
-# VITE_SUPABASE_ANON_KEY=...
-# VITE_API_URL=http://localhost:5000
-# VITE_ADMIN_EMAIL=...
+cp .env.example .env.local
 npm install
 npm run dev          # http://localhost:5173
 ```
+
+The frontend uses Vite, not Next.js. Its Supabase browser client reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`; Supabase JS persists sessions and refreshes access tokens automatically. The `@supabase/ssr`, `next/headers`, `page.tsx`, and Next.js middleware examples are not used in this app. Do not add a Next.js middleware file to the Vite frontend.
+
+### Environment values
+
+`frontend/.env.example` is a template for local development. Vite loads `.env.local` automatically; that file is excluded from Git. Set the same `VITE_` variables in your deployment provider before building.
 
 ---
 
@@ -95,18 +97,18 @@ Both frontend and backend deploy together from the root using `vercel.json`.
 
 1. Push this repo to GitHub.
 2. Go to [vercel.com](https://vercel.com) → **New Project** → import repo.
-3. **Root Directory** → leave blank (vercel.json is at root).
+3. **Root Directory** → leave blank (`vercel.json` is at root).
 4. Add Environment Variables:
 
 | Key | Value |
 |-----|-------|
 | `VITE_SUPABASE_URL` | your Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | your Supabase anon key |
-| `VITE_API_URL` | your Vercel deployment URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | your Supabase publishable key |
+| `VITE_API_URL` | your Vercel deployment URL (if using the backend) |
 | `VITE_ADMIN_EMAIL` | admin email |
 | `SUPABASE_URL` | your Supabase project URL |
-| `SUPABASE_ANON_KEY` | your Supabase anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | your service role key |
+| `SUPABASE_ANON_KEY` | your Supabase anon key, for backend use only |
+| `SUPABASE_SERVICE_ROLE_KEY` | service role key, backend only; never expose to frontend |
 | `JWT_SECRET` | any strong random string |
 | `ALLOWED_ORIGINS` | your Vercel URL |
 
